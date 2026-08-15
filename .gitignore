@@ -12,16 +12,10 @@ env/
 .env
 .env.*
 
-# Flask
-instance/
-
 # SQLite database
 *.db
 *.sqlite
 *.sqlite3
-
-# Flask-Migrate / Alembic
-migrations/
 
 # Testing
 .pytest_cache/
