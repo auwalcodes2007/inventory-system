@@ -1,4 +1,4 @@
-from sqlalchemy import DateTime, ForeignKey, Numeric
+from sqlalchemy import DateTime, ForeignKey, Numeric, CheckConstraint
 from sqlalchemy.orm import mapped_column, Mapped, relationship
 from datetime import datetime, timezone
 from app.extensions import db
@@ -20,3 +20,7 @@ class Sale(db.Model):
 
     # relationships
     user: Mapped['User'] = relationship(back_populates='sales')
+
+    __table_args__ = (
+        CheckConstraint("total >= 0", name="check_total_non_negative")
+    )
