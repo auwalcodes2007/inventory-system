@@ -3,8 +3,12 @@ from sqlalchemy import DateTime, Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from datetime import datetime, timezone
 from enum import Enum
-from app.models import Sale
-from typing import List
+from typing import TYPE_CHECKING
+
+
+
+if TYPE_CHECKING:
+    from app.models.sale import Sale
 
 
 class UserRole(str, Enum):
@@ -23,5 +27,5 @@ class User(db.Model):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     # relationships
-    sales: Mapped[List['Sale']] = relationship(back_populates='user', cascade='all, delete-orphan')
+    sales: Mapped[list['Sale']] = relationship(back_populates='user')
     stock_movements = relationship(back_populates='user')
