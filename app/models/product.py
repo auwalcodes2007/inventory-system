@@ -1,10 +1,13 @@
 from app.extensions import db
 from sqlalchemy import Numeric, DateTime, CheckConstraint
-from sqlalchemy.orm import Mapped, mapped_column
-from typing import Optional
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from typing import Optional, TYPE_CHECKING
 from decimal import Decimal
 from datetime import datetime, timezone
 
+
+if TYPE_CHECKING:
+    from app.models.sale_item import SaleItem
 
 class Product(db.Model):
     __tablename__ = 'products'
@@ -18,6 +21,9 @@ class Product(db.Model):
     quantity: Mapped[int] = mapped_column(nullable=False)
     low_stock_threshold: Mapped[int] = mapped_column(nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+    # relationship
+    sale_items: Mapped[list['SaleItem']] = relationship(back_populates='product')
 
     __table_args__ = (
         CheckConstraint('quantity >= 0', name="check_quantity_non_negative"), 

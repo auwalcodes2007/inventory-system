@@ -19,15 +19,15 @@ class SaleItem(db.Model):
     name: Mapped[str] = mapped_column(nullable=False)
     quantity: Mapped[int] = mapped_column(nullable=False)
     unit_price: Mapped[Decimal] = mapped_column(Numeric(precision=10, scale=2), nullable=False)
-    sub_total: Mapped[Decimal] = mapped_column(Numeric(precision=10, scale=2), nullable=False)
+    subtotal: Mapped[Decimal] = mapped_column(Numeric(precision=10, scale=2), nullable=False)
 
     # relationships
     sale: Mapped["Sale"] = relationship(back_populates='sale_items')
     product: Mapped["Product"] = relationship(back_populates='sale_items')
 
 
-    __table_args__ = {
-        CheckConstraint("quantity >= 0", name="check_quantity_non_negative"),
+    __table_args__ = (
+        CheckConstraint("quantity > 0", name="check_quantity_greater_than_zero"),
         CheckConstraint("unit_price >= 0", name="check_unit_price_non_negative"),
-        CheckConstraint("sub_total >= 0", name="check_sub_total_non_negative")
-    }
+        CheckConstraint("subtotal >= 0", name="check_sub_total_non_negative")
+    )

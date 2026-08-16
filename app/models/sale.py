@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING: 
     from app.models.user import User
+    from app.models.sale_item import SaleItem
 
 
 class Sale(db.Model):
@@ -20,6 +21,7 @@ class Sale(db.Model):
 
     # relationships
     user: Mapped['User'] = relationship(back_populates='sales')
+    sale_items: Mapped[list['SaleItem']] = relationship(back_populates='sale')
 
     __table_args__ = (
         CheckConstraint("total >= 0", name="check_total_non_negative")
