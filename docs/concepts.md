@@ -73,3 +73,6 @@ Actually establishes the database-level connection.
 relationship()
 
 Gives SQLAlchemy/Python a convenient way to navigate that connection.
+
+## Database Design
+Current state belongs to the entity; historical facts belong to the transaction record.
