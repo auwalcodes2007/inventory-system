@@ -76,3 +76,7 @@ Gives SQLAlchemy/Python a convenient way to navigate that connection.
 
 ## Database Design
 Current state belongs to the entity; historical facts belong to the transaction record.
+
+## The ACID Rules
+Atomicity: All steps happen or none do. It is all or nothing.
+Consistency: Data stays valid and follows all rules. It never breaks.Isolation: Concurrent transactions do not mess with each other. They act alone.Durability: Saved data stays safe even if the power die
