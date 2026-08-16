@@ -1,6 +1,5 @@
-from sqlalchemy import DateTime, ForeignKey, Numeric, CheckConstraint
+from sqlalchemy import ForeignKey, Numeric, CheckConstraint
 from sqlalchemy.orm import mapped_column, Mapped, relationship
-from datetime import datetime, timezone
 from app.extensions import db
 from decimal import Decimal
 from typing import TYPE_CHECKING
