@@ -66,3 +66,10 @@ Model
 Alembic migration
     ↓
 Database schema
+
+## Foreign key
+Actually establishes the database-level connection.
+
+relationship()
+
+Gives SQLAlchemy/Python a convenient way to navigate that connection.
