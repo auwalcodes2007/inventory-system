@@ -12,6 +12,8 @@ def create_app(config_class=Config):
     migrate.init_app(app, db)
     login_manager.init_app(app)
 
+    from app import models
+
     return app
 
     
