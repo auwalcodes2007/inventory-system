@@ -1,0 +1,23 @@
+from app.extensions import db
+from sqlalchemy import Numeric, DateTime, CheckConstraint
+from sqlalchemy.orm import Mapped, mapped_column
+from typing import Optional
+from decimal import Decimal
+from datetime import datetime, timezone
+
+
+class Product(db.Model):
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(nullable=False)
+    category: Mapped[str] = mapped_column(nullable=False)
+    sku: Mapped[str] = mapped_column(nullable=False, unique=True)
+    barcode: Mapped[Optional[str]] = mapped_column(nullable=True)
+    selling_price: Mapped[Decimal] = mapped_column(Numeric(precision=10, scale=2), nullable=False)
+    cost_price: Mapped[Decimal] = mapped_column(Numeric(precision=10, scale=2), nullable=False)
+    quantity: Mapped[int] = mapped_column(nullable=False)
+    low_stock_threshold: Mapped[int] = mapped_column(nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+    __table_args__ = (
+        CheckConstraint('quantity >= 0', name="check_quantity_positive")
+    )
