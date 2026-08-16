@@ -11,7 +11,7 @@ class Product(db.Model):
     name: Mapped[str] = mapped_column(nullable=False)
     category: Mapped[str] = mapped_column(nullable=False)
     sku: Mapped[str] = mapped_column(nullable=False, unique=True)
-    barcode: Mapped[Optional[str]] = mapped_column(nullable=True)
+    barcode: Mapped[Optional[str]] = mapped_column(nullable=True, unique=True)
     selling_price: Mapped[Decimal] = mapped_column(Numeric(precision=10, scale=2), nullable=False)
     cost_price: Mapped[Decimal] = mapped_column(Numeric(precision=10, scale=2), nullable=False)
     quantity: Mapped[int] = mapped_column(nullable=False)
@@ -19,5 +19,8 @@ class Product(db.Model):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     __table_args__ = (
-        CheckConstraint('quantity >= 0', name="check_quantity_positive")
+        CheckConstraint('quantity >= 0', name="check_quantity_non_negative"), 
+        CheckConstraint('selling_price >= 0', name="check_selling_price_non_negative"),
+        CheckConstraint('cost_price >= 0', name="check_cost_price_non_negative"),
+        CheckConstraint('low_stock_threshold >= 0', name="check_low_stock_threshold_non_negative")
     )
