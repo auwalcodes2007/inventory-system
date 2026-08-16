@@ -1,0 +1,68 @@
+# Concepts
+
+## Application Factory
+
+A function that creates and configures a Flask application.
+
+Why:
+- testing
+- multiple configurations
+- avoids one giant global app
+- makes extensions easier to manage
+
+Pattern:
+
+create_app()
+    ↓
+create Flask app
+    ↓
+load config
+    ↓
+initialize extensions
+    ↓
+register blueprints
+    ↓
+return app
+
+
+## Flask Extensions
+
+Create extension objects independently:
+
+db = SQLAlchemy()
+
+Then attach them to the application:
+
+db.init_app(app)
+
+Why:
+The extension doesn't need to know about the application when imported.
+
+
+## Database Constraints
+
+NOT NULL
+→ value must exist
+
+UNIQUE
+→ duplicate values aren't allowed
+
+CHECK
+→ database enforces a business rule
+
+PRIMARY KEY
+→ uniquely identifies a row
+
+FOREIGN KEY
+→ connects a row to another table
+
+
+## Migration
+
+A migration describes a change to the database schema.
+
+Model
+    ↓
+Alembic migration
+    ↓
+Database schema
