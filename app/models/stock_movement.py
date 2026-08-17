@@ -38,4 +38,5 @@ class StockMovement(db.Model):
 
     # relationships
     user: Mapped["User"] = relationship(back_populates="stock_movements")
+    product: Mapped["Product"] = relationship(back_populates="stock_movements")
     

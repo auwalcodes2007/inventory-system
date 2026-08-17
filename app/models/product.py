@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 
 if TYPE_CHECKING:
     from app.models.sale_item import SaleItem
+    from app.models.stock_movement import StockMovement
 
 class Product(db.Model):
     __tablename__ = 'products'
@@ -24,6 +25,7 @@ class Product(db.Model):
 
     # relationship
     sale_items: Mapped[list['SaleItem']] = relationship(back_populates='product')
+    stock_movements: Mapped[list['StockMovement']] = relationship(back_populates='product')
 
     __table_args__ = (
         CheckConstraint('quantity >= 0', name="check_quantity_non_negative"), 
