@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from app.models.sale import Sale
     from app.models.product import Product
+    from app.models.stock_movement import StockMovement
 
 
 class SaleItem(db.Model):
@@ -23,6 +24,7 @@ class SaleItem(db.Model):
     # relationships
     sale: Mapped["Sale"] = relationship(back_populates='sale_items')
     product: Mapped["Product"] = relationship(back_populates='sale_items')
+    stock_movement: Mapped["StockMovement"] = relationship(back_populates='sale_item')
 
 
     __table_args__ = (
