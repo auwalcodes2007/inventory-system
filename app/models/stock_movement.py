@@ -30,10 +30,10 @@ class StockMovement(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), nullable=False)
-    sale_item_id: Mapped[int] = mapped_column(ForeignKey("sale_items.id"), nullable=True)
+    sale_item_id: Mapped[int | None] = mapped_column(ForeignKey("sale_items.id"), nullable=True, unique=True)
     quantity: Mapped[int] = mapped_column(nullable=False)
     type: Mapped[StockMovementType] = mapped_column(SQLEnum(StockMovementType, native_enum=False), nullable=False)
-    reason: Mapped[StockMovementReason] = mapped_column(SQLEnum(StockMovementReason), nullable=False)
+    reason: Mapped[StockMovementReason] = mapped_column(SQLEnum(StockMovementReason, native_enum=False), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     # relationships

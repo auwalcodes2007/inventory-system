@@ -24,7 +24,7 @@ class SaleItem(db.Model):
     # relationships
     sale: Mapped["Sale"] = relationship(back_populates='sale_items')
     product: Mapped["Product"] = relationship(back_populates='sale_items')
-    stock_movement: Mapped["StockMovement"] = relationship(back_populates='sale_item')
+    stock_movement: Mapped["StockMovement | None"] = relationship(back_populates='sale_item')
 
 
     __table_args__ = (
