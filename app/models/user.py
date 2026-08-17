@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from app.models.sale import Sale
+    from app.models.stock_movement import StockMovement
 
 
 class UserRole(str, Enum):
@@ -28,4 +29,4 @@ class User(db.Model):
 
     # relationships
     sales: Mapped[list['Sale']] = relationship(back_populates='user')
-    stock_movements = relationship(back_populates='user')
+    stock_movements: Mapped[list['StockMovement']] = relationship(back_populates='user')

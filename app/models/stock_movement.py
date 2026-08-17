@@ -36,4 +36,6 @@ class StockMovement(db.Model):
     reason: Mapped[StockMovementReason] = mapped_column(SQLEnum(StockMovementReason), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
-   
+    # relationships
+    user: Mapped["User"] = relationship(back_populates="stock_movements")
+    
