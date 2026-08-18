@@ -24,5 +24,5 @@ class Sale(db.Model):
     sale_items: Mapped[list['SaleItem']] = relationship(back_populates='sale')
 
     __table_args__ = (
-        CheckConstraint("total >= 0", name="check_total_non_negative")
+        CheckConstraint("total >= 0", name="check_total_non_negative"),
     )

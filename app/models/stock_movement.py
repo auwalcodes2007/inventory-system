@@ -1,5 +1,5 @@
 from app.extensions import db
-from sqlalchemy import ForeignKey, Enum as SQLEnum, DateTime
+from sqlalchemy import ForeignKey, Enum as SQLEnum, DateTime, CheckConstraint
 from sqlalchemy.orm import mapped_column, Mapped, relationship
 from datetime import datetime, timezone
 from enum import Enum
@@ -40,4 +40,11 @@ class StockMovement(db.Model):
     user: Mapped["User"] = relationship(back_populates="stock_movements")
     product: Mapped["Product"] = relationship(back_populates="stock_movements")
     sale_item: Mapped["SaleItem"] = relationship(back_populates="stock_movement")
+
+    __table_args__ = (
+        CheckConstraint(
+            "type = 'IN' AND quantity > 0 OR type = 'OUT' AND quantity < 0",
+            name = "check_movement_type_quantity"
+            ),
+    )
     
