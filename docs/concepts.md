@@ -97,3 +97,9 @@ During python execution, the individual files like user.py, product.py, etc. are
 If nothing imports product.py for example, Python may never execute that module during application startup. Therefore SQLAlchemy/Alembic may not know that Product exists when it examines the metadata.
 
 Thus we need to import them which causes the Product model to be registered with SQLAlchemy's metadata. In simple terms, They are primarily so the model modules are loaded and registered.
+
+
+## Architectural distinction
+* Database constraint: protects data integrity no matter where the data comes from.
+
+* Service/application validation: gives us better business-level error handling and user-facing messages.
