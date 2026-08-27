@@ -1,5 +1,6 @@
 from app.extensions import db
 from app.models import Product, Sale, SaleItem, StockMovement
+from app.models.stock_movement import StockMovementType, StockMovementReason
 
 
 def create_sale(user_id, items):
@@ -29,6 +30,7 @@ def create_sale(user_id, items):
                 total += info["subtotal"]
 
             sale = Sale(user_id=user_id, total=total)
+            db.session.add(sale)
             db.session.flush()
 
             for info in product_info:
@@ -40,12 +42,23 @@ def create_sale(user_id, items):
                     unit_price=info["selling_price"],
                     subtotal=info["subtotal"],
                 )
+                db.session.add(sale_item)
+
                 product = db.session.get(Product, info["product_id"])
                 product.quantity -= info["quantity"]
 
-                stock_movement = StockMovement()
+                stock_movement = StockMovement(
+                    user_id=user_id, 
+                    product_id=info["product_id"],
+                    sale_item=sale_item,
+                    quantity=info["quantity"],
+                    type=StockMovementType.OUT,
+                    reason=StockMovementReason.SALE
+                )
+                db.session.add(stock_movement)
 
-            
+            db.session.commit()
+            print("Transaction successfully completed!!!")
 
     except Exception as e:
         db.session.rollback
