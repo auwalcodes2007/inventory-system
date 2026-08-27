@@ -4,9 +4,12 @@ from app.models.stock_movement import StockMovementType, StockMovementReason
 
 
 def create_sale(user_id, items):
-    # Validate every item
     try:
-        product_info = []
+        if not items:
+            raise ValueError(f"The sale requires products and their respective quantites to occur")
+        
+        # Validate every item
+        valid_products = []
         for item in items:
             product = db.session.get(Product, item["product_id"])
             if product is None:
@@ -15,23 +18,18 @@ def create_sale(user_id, items):
             quantity = item["quantity"]
             if quantity < 0:
                 raise ValueError(f"Sorry, quantity cannot be less than 0.")
-            
+
             stock = product.quantity >= quantity
             if not stock:
-                raise ValueError(f"Sorry, product {item["product_id"]} does not have enough stock.")
-            
-            product_info.append(
-                {
-                    "product_id": product.id,
-                    "product_name": product.name,
-                    "selling_price": product.selling_price,
-                    "quantity": quantity,
-                }
-            )
+                raise ValueError(
+                    f"Sorry, product {item["product_id"]} does not have enough stock."
+                )
+
+            valid_products.append((product, quantity))
 
         if valid_transaction:
             total = 0
-            for info in product_info:
+            for info in valid_products:
                 info["subtotal"] = info["selling_price"] * item["quantity"]
                 total += info["subtotal"]
 
@@ -39,7 +37,7 @@ def create_sale(user_id, items):
             db.session.add(sale)
             db.session.flush()
 
-            for info in product_info:
+            for info in valid_products:
                 sale_item = SaleItem(
                     sale_id=sale.id,
                     product_id=info["product_id"],
@@ -67,5 +65,5 @@ def create_sale(user_id, items):
             print("Transaction successfully completed!!!")
 
     except Exception as e:
-        db.session.rollback
+        db.session.rollback()
         print(f"Sorry, transaction wasn't successful. {e}")
