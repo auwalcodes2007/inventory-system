@@ -6,14 +6,20 @@ from app.models.stock_movement import StockMovementType, StockMovementReason
 def create_sale(user_id, items):
     # Validate every item
     try:
-        valid_transaction = False
         product_info = []
         for item in items:
             product = db.session.get(Product, item["product_id"])
+            if product is None:
+                raise ValueError(f"Sorry, product {item["product_id"]} does not exist.")
+
             quantity = item["quantity"]
+            if quantity < 0:
+                raise ValueError(f"Sorry, quantity cannot be less than 0.")
+            
             stock = product.quantity >= quantity
-            if product and quantity > 0 and stock:
-                valid_transaction = True
+            if not stock:
+                raise ValueError(f"Sorry, product {item["product_id"]} does not have enough stock.")
+            
             product_info.append(
                 {
                     "product_id": product.id,
@@ -48,12 +54,12 @@ def create_sale(user_id, items):
                 product.quantity -= info["quantity"]
 
                 stock_movement = StockMovement(
-                    user_id=user_id, 
+                    user_id=user_id,
                     product_id=info["product_id"],
                     sale_item=sale_item,
                     quantity=info["quantity"],
                     type=StockMovementType.OUT,
-                    reason=StockMovementReason.SALE
+                    reason=StockMovementReason.SALE,
                 )
                 db.session.add(stock_movement)
 
