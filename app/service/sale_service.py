@@ -13,7 +13,7 @@ def create_sale(user_id, items):
         for item in items:
             product = db.session.get(Product, item["product_id"])
             if product is None:
-                raise ValueError(f"Sorry, product {item["product_id"]} does not exist.")
+                raise ValueError(f"Sorry, product {item['product_id']} does not exist.")
 
             quantity = item["quantity"]
             if quantity < 0:
@@ -64,4 +64,4 @@ def create_sale(user_id, items):
 
     except Exception as e:
         db.session.rollback()
-        print(f"Sorry, transaction wasn't successful. {e}")
+        raise
