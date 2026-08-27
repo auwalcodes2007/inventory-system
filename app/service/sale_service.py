@@ -27,42 +27,40 @@ def create_sale(user_id, items):
 
             valid_products.append((product, quantity))
 
-        if valid_transaction:
-            total = 0
-            for info in valid_products:
-                info["subtotal"] = info["selling_price"] * item["quantity"]
-                total += info["subtotal"]
+        total = 0
+        for product, quantity in valid_products:
+            subtotal = product.selling_price * quantity
+            total += subtotal
 
-            sale = Sale(user_id=user_id, total=total)
-            db.session.add(sale)
-            db.session.flush()
+        sale = Sale(user_id=user_id, total=total)
+        db.session.add(sale)
+        db.session.flush()
 
-            for info in valid_products:
-                sale_item = SaleItem(
-                    sale_id=sale.id,
-                    product_id=info["product_id"],
-                    name=info["product_name"],
-                    quantity=info["quantity"],
-                    unit_price=info["selling_price"],
-                    subtotal=info["subtotal"],
-                )
-                db.session.add(sale_item)
+        for product, quantity in valid_products:
+            sale_item = SaleItem(
+                sale_id=sale.id,
+                product_id=product.id,
+                name=product.name,
+                quantity=quantity,
+                unit_price=product.selling_price,
+                subtotal=product.selling_price * quantity,
+            )
+            db.session.add(sale_item)
 
-                product = db.session.get(Product, info["product_id"])
-                product.quantity -= info["quantity"]
+            product.quantity -= quantity
 
-                stock_movement = StockMovement(
-                    user_id=user_id,
-                    product_id=info["product_id"],
-                    sale_item=sale_item,
-                    quantity=info["quantity"],
-                    type=StockMovementType.OUT,
-                    reason=StockMovementReason.SALE,
-                )
-                db.session.add(stock_movement)
+            stock_movement = StockMovement(
+                user_id=user_id,
+                product_id=product.id,
+                sale_item=sale_item,
+                quantity=-quantity,
+                type=StockMovementType.OUT,
+                reason=StockMovementReason.SALE,
+            )
+            db.session.add(stock_movement)
 
-            db.session.commit()
-            print("Transaction successfully completed!!!")
+        db.session.commit()
+        print("Transaction successfully completed!!!")
 
     except Exception as e:
         db.session.rollback()
