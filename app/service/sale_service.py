@@ -7,43 +7,52 @@ def create_sale(user_id, items):
     try:
         if not items:
             raise ValueError(f"The sale requires products and their respective quantites to occur")
+
+        # Check for duplicates
+        merged_products = {}
+        for item in items:
+            merged_products[item["product_id"]] = merged_products.get(item["product_id"], 0) + item["quantity"]
+
         
         # Validate every item
         valid_products = []
-        for item in items:
-            product = db.session.get(Product, item["product_id"])
+        for product_id, quantity in merged_products.items():
+            product = db.session.get(Product, product_id)
             if product is None:
-                raise ValueError(f"Sorry, product {item['product_id']} does not exist.")
+                raise ValueError(f"Sorry, product {product_id} does not exist.")
 
-            quantity = item["quantity"]
-            if quantity < 0:
-                raise ValueError(f"Sorry, quantity cannot be less than 0.")
+            if quantity <= 0:
+                raise ValueError(f"Sorry, quantity must be greater than 0.")
 
             stock = product.quantity >= quantity
             if not stock:
                 raise ValueError(
-                    f"Sorry, product {item["product_id"]} does not have enough stock."
+                    f"Sorry, product {product_id} does not have enough stock."
                 )
 
             valid_products.append((product, quantity))
 
+        # Calculate total and subtotal
         total = 0
+        item_info = []
         for product, quantity in valid_products:
             subtotal = product.selling_price * quantity
             total += subtotal
+            item_info.append((product, quantity, subtotal))
 
+        # Create Sale
         sale = Sale(user_id=user_id, total=total)
         db.session.add(sale)
         db.session.flush()
 
-        for product, quantity in valid_products:
+        for product, quantity, subtotal in item_info:
             sale_item = SaleItem(
                 sale_id=sale.id,
                 product_id=product.id,
                 name=product.name,
                 quantity=quantity,
                 unit_price=product.selling_price,
-                subtotal=product.selling_price * quantity,
+                subtotal=subtotal,
             )
             db.session.add(sale_item)
 
@@ -60,7 +69,7 @@ def create_sale(user_id, items):
             db.session.add(stock_movement)
 
         db.session.commit()
-        print("Transaction successfully completed!!!")
+        return sale
 
     except Exception as e:
         db.session.rollback()
