@@ -40,11 +40,12 @@ def create_sale(user_id, items):
             total += subtotal
             item_info.append((product, quantity, subtotal))
 
-        # Create Sale
+        # Create Sale Record
         sale = Sale(user_id=user_id, total=total)
         db.session.add(sale)
         db.session.flush()
 
+        # Create Line Items, update stock, and record movement audit
         for product, quantity, subtotal in item_info:
             sale_item = SaleItem(
                 sale_id=sale.id,
